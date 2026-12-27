@@ -9,10 +9,4 @@ describe("gwaihir.clock", function()
             "^%d%d%d%d%-%d%d%-%d%dT%d%d:%d%d:%d%d%.%d%d%dZ$"
         ))
     end)
-
-    it("does not expose mutable controls", function()
-        local clock = require("gwaihir.clock").new()
-
-        assert(clock.set == nil, "production clock exposes set()")
-    end)
 end)

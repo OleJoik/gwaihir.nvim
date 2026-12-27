@@ -29,8 +29,21 @@ function M.new(opts)
     opts = opts or {}
     local clock = opts.clock or require("gwaihir.clock").new()
     local sink = opts.sink
-    local threshold = priorities[(opts.level or "info"):upper()]
+    local configured_level = opts.level
+    if configured_level == nil then configured_level = "info" end
+    local threshold = type(configured_level) == "string"
+        and priorities[configured_level:upper()]
+    if not threshold then
+        error("Unsupported log level: " .. tostring(configured_level))
+    end
     local log = {}
+
+    local function encode(message)
+        return tostring(message)
+            :gsub("\\", "\\\\")
+            :gsub("\r", "\\r")
+            :gsub("\n", "\\n")
+    end
 
     local function write(level, message)
         if priorities[level] < threshold then
@@ -42,7 +55,7 @@ function M.new(opts)
         end
 
         local entry = clock:now() .. " [" .. level .. "] "
-            .. tostring(message) .. "\n"
+            .. encode(message) .. "\n"
         return sink:write(entry)
     end
 

@@ -20,6 +20,13 @@ local function assert_entry(sink, level)
 end
 
 describe("gwaihir.log", function()
+    it("rejects unsupported configured levels", function()
+        local ok, err = pcall(make_log, "trace")
+
+        assert(not ok)
+        assert(tostring(err):match("Unsupported log level: trace$"))
+    end)
+
     it("filters debug entries by default", function()
         local log, sink = make_log()
         local ok, err = log:debug(MESSAGE)
@@ -42,6 +49,15 @@ describe("gwaihir.log", function()
 
         assert(ok, err)
         assert_entry(sink, "INFO")
+    end)
+
+    it("escapes multiline messages into one line", function()
+        local log, sink = make_log()
+        assert(log:info("first\\literal\r\nsecond\nthird"))
+
+        local entries = sink:entries()
+        assert(#entries == 1)
+        assert(entries[1] == NOW .. " [INFO] first\\\\literal\\r\\nsecond\\nthird\n")
     end)
 
     it("writes a warning entry to its sink", function()

@@ -19,8 +19,9 @@ local function validate_operation(operation)
     return nil, "unsupported operation: " .. tostring(operation)
 end
 
-local function validate_path(path)
+local function validate_path(path, allow_root)
     if type(path) ~= "string" then return nil, "path must be a string" end
+    if allow_root and path == "." then return true end
     if path == "" then return nil, "invalid path: empty path" end
     if path:find("\0", 1, true) then return nil, "invalid path: NUL byte" end
     if path:find("\\", 1, true) or path:match("^[A-Za-z]:") then
@@ -41,7 +42,7 @@ end
 local function matches(selection, path)
     if selection.file then return selection.file == path end
     local directory = selection.directory
-    return path == directory
+    return directory == "." or path == directory
         or path:sub(1, #directory + 1) == directory .. "/"
 end
 
@@ -73,7 +74,7 @@ function M.new(opts)
     local function grant(operation, kind, path)
         local valid, err = validate_operation(operation)
         if not valid then return nil, err end
-        valid, err = validate_path(path)
+        valid, err = validate_path(path, kind == "directory")
         if not valid then return nil, err end
         grants[operation][#grants[operation] + 1] = { [kind] = path }
         return true
@@ -86,7 +87,7 @@ function M.new(opts)
         return grant(operation, "file", path)
     end
 
-    ---Grant access to a directory and all its descendants.
+    ---Grant access to a directory and all its descendants. Use "." for the project root.
     ---@param operation GwaihirAccessOperation
     ---@param path string
     ---@return boolean?, string?
@@ -97,7 +98,7 @@ function M.new(opts)
     local function revoke(operation, kind, path)
         local valid, err = validate_operation(operation)
         if not valid then return nil, err end
-        valid, err = validate_path(path)
+        valid, err = validate_path(path, kind == "directory")
         if not valid then return nil, err end
         for index, granted in ipairs(grants[operation]) do
             if granted[kind] == path then

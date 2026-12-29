@@ -158,6 +158,56 @@ describe("gwaihir.access", function()
         end
     end)
 
+    it("grants and revokes read access to top-level and nested paths with dot", function()
+        local access = Access.new({ project_root = "/project" })
+        local read = Access.Operation.READ
+
+        assert(access:grant_directory(read, "."))
+        assert(access:check(read, "README.md"))
+        assert(access:check(read, "folder/nested/file"))
+
+        assert(access:revoke_directory(read, "."))
+        assert(not access:check(read, "README.md"))
+        assert(not access:check(read, "folder/nested/file"))
+    end)
+
+    it("does not grant edit access when granting project-wide read access", function()
+        local access = Access.new({ project_root = "/project" })
+        assert(access:grant_directory(Access.Operation.READ, "."))
+
+        assert(not access:check(Access.Operation.EDIT, "README.md"))
+    end)
+
+    it("reports a project-wide directory grant as dot in permissions", function()
+        local access = Access.new({ project_root = "/project" })
+        local read = Access.Operation.READ
+        assert(access:grant_directory(read, "."))
+
+        assert(access:permissions()[read][1].directory == ".")
+    end)
+
+    it("rejects dot and parent traversal when checking a project-wide grant", function()
+        local access = Access.new({ project_root = "/project" })
+        local read = Access.Operation.READ
+        assert(access:grant_directory(read, "."))
+
+        for _, path in ipairs({ ".", "../outside" }) do
+            local allowed, err = access:check(read, path)
+            assert(allowed == nil and err == "invalid path: dot segment", path)
+        end
+    end)
+
+    it("rejects dot as a file grant or revocation path", function()
+        local access = Access.new({ project_root = "/project" })
+        local read = Access.Operation.READ
+        assert(access:grant_directory(read, "."))
+
+        for _, method in ipairs({ "grant_file", "revoke_file" }) do
+            local ok, err = access[method](access, read, ".")
+            assert(ok == nil and err == "invalid path: dot segment", method)
+        end
+    end)
+
     it("does not extend a directory grant to a sibling with the same prefix", function()
         local access = Access.new({ project_root = "/project" })
         local read = Access.Operation.READ

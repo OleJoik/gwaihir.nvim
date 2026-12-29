@@ -25,9 +25,9 @@ With `nvspec` installed, run these commands from this directory:
 
 ```sh
 sudo apt install entr
-find . -type f -name '*.lua' | entr -c nvspec .
+find . -type f -name '*.lua' | entr sh -c 'printf "\n"; exec nvspec .'
 ```
 
-This clears the terminal before the first run and reruns the tests whenever a
-watched Lua file changes. Restart the watcher after adding a Lua file so it
+This prints a single newline before the initial run and each rerun without
+clearing the terminal. Restart the watcher after adding a Lua file so it
 picks up the new file.

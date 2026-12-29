@@ -12,9 +12,9 @@ independent from the original implementation.
 - [x] Reject unsupported operations consistently from every method.
 - [x] Reject non-string paths in file and directory grant/revoke methods.
 - [x] Reject empty, absolute, traversal, repeated-separator, trailing-separator, and NUL paths.
-- [ ] Require portable `/` policy paths; reject backslashes, drive paths, and UNC paths.
-- [ ] Support `grant_directory(operation, ".")` as a project-wide grant.
-- [ ] Test directory path-segment boundaries such as `folder` versus `folder-other`.
+- [x] Require portable `/` policy paths; reject backslashes, drive paths, and UNC paths.
+- [x] Support `grant_directory(operation, ".")` as a project-wide grant.
+- [x] Test directory path-segment boundaries such as `folder` versus `folder-other`.
 - [ ] Test that read, edit, create, move, and delete grants remain independent.
 - [ ] Test defensive copies on `permissions()` results.
 - [ ] Make duplicate grants and missing revocations explicitly idempotent.
